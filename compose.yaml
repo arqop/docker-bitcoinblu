@@ -1,0 +1,35 @@
+services:
+  bitcoinblu:
+    image: ghcr.io/arqop/bitcoinblu:v28.3.2
+    platform: linux/amd64
+    user: "1000:1000"
+    restart: unless-stopped
+    stop_grace_period: 2m
+    environment:
+      BBLU_DATA_DIR: /home/bitcoinblu/.bitcoin-blu
+      BBLU_P2P_PORT: "8343"
+      BBLU_RPC_PORT: "8342"
+      BBLU_RPC_BIND: 10.240.46.2
+      BBLU_RPC_ALLOW_IP: 10.240.46.0/24
+    ports:
+      - "8343:8343/tcp"
+    volumes:
+      - ./bitcoinblu-data:/home/bitcoinblu/.bitcoin-blu
+    healthcheck:
+      test: ["CMD", "bitcoinblu-cli", "getblockcount"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 2m
+    networks:
+      bitcoinblu_rpc_backend:
+        ipv4_address: 10.240.46.2
+    logging:
+      driver: local
+
+networks:
+  bitcoinblu_rpc_backend:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: "10.240.46.0/24"

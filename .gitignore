@@ -1,0 +1,6 @@
+.DS_Store
+
+# Runtime data and private RPC cookie
+/bitcoin.conf
+/data/
+/rpc-cookie/
